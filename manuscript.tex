@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+% Standard Computer Modern fonts for portable local builds.
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[letterpaper,left=1in,right=1in,top=.85in,bottom=.85in]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\M}{\mathcal M}
+\title{Sharp high-rate compression in polygonal reversible two-mode designs}
+\author{Research candidate -- authorship pending verification}
+\date{26 November 2026 (revised scope and reproducibility edition)}
+\begin{document}
+\maketitle
+\begin{abstract}
+A reversible finite-state model with two prescribed coordinate relaxation rates is constrained by both its stationary moments and a nonnegative equilibrium network. In the polygonal confinement problem introduced by Aznagulov, an existing high-rate theorem gives an eight-site dictionary approximation and an unrestricted capacity error of order $(1+\log\rho)/\rho$, where $\rho$ is the rate ratio. We construct a global continuous piecewise-affine multiplier extending the limiting one-dimensional dual inequality across the entire polygon. This removes the logarithmic loss and yields uniform coordinatewise approximation of the attainable moment frontier. By arranging pair lifts to share section sites, we improve the earlier eight-site max-min bound and obtain a six-site budget for approximating the full frontier. Four dictionary sites suffice for a weighted objective. Both budgets are sharp, even if sites need not belong to the dictionary. The order $1/\rho$ of the upper capacity error is also sharp by a previously known quadrilateral formula. These results concern asymptotic compression; they do not settle exact finite-rate dictionary realizability. Exact rational and algebraic certificates and a partial Lean formalization accompany the analytical proofs.
+\end{abstract}
+
+\section{Model and main results}
+We use the confinement and cable formulation of \cite{az}. Let $P\subset\R^2$ be a compact convex polygon with $0$ in its interior. For $\rho>1$, a design consists of distinct sites $x_i=(u_i,v_i)\in P$, masses $p_i>0$ with $\sum_i p_i=1$, and conductances $J_{ij}=J_{ji}\geq0$ satisfying
+\begin{equation}\label{eq:force}
+ \sum_j J_{ij}(x_i-x_j)=p_i\Lambda x_i,\qquad \Lambda=\operatorname{diag}(1,\rho).
+\end{equation}
+As in the cable formulation, no irreducibility constraint is imposed; mixtures on disjoint components are permitted. All expectations below are with respect to the stationary masses. Put $A=\E u^2$, $B=\E v^2$, and let $s_W(P,\rho)$ be the supremum of $\min(A,B)$ over finite designs. For any state limit $N$ write $s_N$ for the same supremum using at most $N$ arbitrary sites. The original finite dictionary $S(P,\rho)$ includes polygon vertices, coordinate-axis intersections with the boundary, prescribed side-normal tangencies, and the isolated boundary roots of
+\begin{equation}\label{eq:leaf}
+ \det(Y-H,\Lambda Y)=0
+\end{equation}
+for polygon vertices $H$ (the identically zero side case contributes its endpoints; see Definition 8.1 in \cite{az}). We use only vertices, axis intersections and isolated leaf roots. Write $L_N$ for the supremum over designs using at most $N$ dictionary sites and $L_S$ for unrestricted dictionary designs.
+
+Let $[L,R]$ be the horizontal projection of $P$ and $I=[a,b]=\{u:(u,0)\in P\}$. Its vertical sections have lower and upper endpoint functions $l(u),h(u)$, continuous piecewise-affine, respectively convex and concave. Put $D(u)=-l(u)h(u)$ on $I$. Let $Z$ consist of $a,0,b$ together with vertex abscissae in $I$. Define the compact polytope
+\begin{equation}\label{eq:moment}
+ \M_\infty=\left\{\left(\sum_{z\in Z}w_z z^2,\sum_{z\in Z}w_zD(z)\right):
+ w_z\geq0,\ \sum_z w_z=1,\ \sum_z w_z z=0\right\},
+\end{equation}
+and $R_\infty=\max_{m\in\M_\infty}\min(m_1,m_2)$. We use the exact polygonal vertical-section compression theorem of \cite[Theorem C.4]{az}: any centered law on $I$ admits a law on $Z$ with the same horizontal second moment and at least as large a $D$-moment. In particular the nonnegative weighted support values agree. A centered endpoint law in each vertical section has conditional second moment $D(u)$; the reset-plus-within-section construction of \cite[Lemma C.3]{az} realizes every finite such centered mixture at every $\rho>1$. Hence $s_W\geq R_\infty$.
+
+The earlier high-rate result \cite[Theorem C.7]{az} establishes, for large $\rho$,
+\[
+ R_\infty-\cO_P(\rho^{-1})\leq L_8\leq L_S\leq s_W
+ \leq R_\infty+\cO_P((1+\log\rho)/\rho).
+\]
+Our new results concern the global dual extension and the two quantitative improvements in the following theorem. The limiting LP, vertical compression, hinge estimate and basic leaf equations are prior work. The earlier Theorem C.4 already realizes $R_\infty$ on at most six arbitrary sites of $P$ for every $\rho>1$; it does not require those sites to be in $S(P,\rho)$. Our six-site result concerns this specific dictionary and uniform approximation of the full moment frontier, not the existence of an unrestricted six-site realization of $R_\infty$.
+
+\begin{theorem}[Uniform sharp high-rate compression]\label{thm:main}
+For each $P$ there are finite constants $K_P,C_P$ and $\rho_P>1$ with these properties.
+\begin{enumerate}
+\item Every design at $\rho>1$ with moment pair $m$ admits $y\in\M_\infty$ such that $m\leq y+(K_P/\rho)(1,1)$ coordinatewise.
+\item For $\rho\geq\rho_P$ every such $m$ is dominated coordinatewise, up to $C_P/\rho$ in both coordinates, by the moment pair of an actual design on at most six sites in $S(P,\rho)$. Consequently
+\begin{equation}\label{eq:mainbound}
+ R_\infty-\frac{C_P}{\rho}\leq L_6\leq L_S\leq s_W\leq R_\infty+\frac{K_P}{\rho}.
+\end{equation}
+\item For the supremum of a normalized nonnegative linear objective $\alpha A+(1-\alpha)B$, four dictionary sites suffice for the same approximation order, uniformly over $\alpha\in[0,1]$.
+\end{enumerate}
+Neither six nor four can be decreased as a universal asymptotic budget, even for arbitrary sites. The upper error order $1/\rho$ cannot in general be replaced by $o(1/\rho)$.
+\end{theorem}
+
+\section{A global multiplier lift}\label{sec:lift}
+\begin{theorem}[Global extension]\label{thm:lift}
+Suppose $0\leq\alpha\leq1$, $\beta=1-\alpha$, and
+\begin{equation}\label{eq:inner}
+ \alpha u^2+\beta D(u)-du\leq C\qquad(u\in I).
+\end{equation}
+Then there is a continuous piecewise-affine function $\phi:[L,R]\to\R$ satisfying
+\begin{equation}\label{eq:lift}
+ \alpha u^2+\beta v^2\leq C+du+\phi(u)v\qquad((u,v)\in P).
+\end{equation}
+Its knots can be chosen from the vertex abscissae and $a,0,b$. For rational data, a rational lift can be constructed by finitely many exact quadratic checks.
+\end{theorem}
+\begin{proof}
+Write $Q(u)=C+du-\alpha u^2$. The desired slack $Q+\phi v-\beta v^2$ is concave as a function of $v$, so it suffices to check both endpoints. At a nonzero endpoint $v$, put $r_v=\beta v-Q/v$. The endpoint constraint is $\phi\geq r_v$ for $v>0$, and $\phi\leq r_v$ for $v<0$; at $v=0$ it is $Q\geq0$. On $I$, the default $\phi_0=\beta(l+h)$ works because both endpoint slacks equal $Q+\beta lh\geq0$.
+
+It remains to extend beyond the axis interval. Consider $b<R$. Reflect $v$ if necessary so $l(b)=0<h(b)$ and $0<l\leq h$ on $(b,R]$. This is possible since the slice has positive length at every interior projection abscissa, and outside $I$ the slice never contains zero. On the interval $[x_0,b]$ from the preceding knot, $l=s_-(u-b)$ with $s_->0$. On the first interval to the right, $l=s_+(u-b)$ with $s_+\geq s_-$ by convexity. The knot $0$ ensures $x_0\geq0$.
+
+If $Q(b)>0$, leave the inside lift unchanged and take $T=\phi_0(b)=\beta h(b)$. At $b$, $T>r_h(b)$ while $r_l$ tends to $-\infty$ from the right.
+
+If $Q(b)=0$, the nonnegative slack $Q+\beta lh$ on the left vanishes at $b$. Its left derivative at $b$ is nonpositive, giving
+\[
+ Q'(b)+\beta s_-h(b)\leq0,\qquad T=-Q'(b)/s_-\geq\beta h(b).
+\]
+On $[x_0,b)$, $r_l= -Q'(b)/s_-+(\beta s_-+\alpha/s_-)(u-b)$ is affine and extends to $T$. Interpolate between $\phi_0(x_0)$ and $T$ at $b$. Since the endpoint comparisons hold, the interpolant lies between $\phi_0$ and $r_l$ throughout this interval. This preserves both endpoint constraints, including at $b$.
+
+In both cases set $\phi(u)=T+M(u-b)$ on $[b,R]$. A finite $M\geq0$ exists: it must dominate $(r_v(u)-T)/(u-b)$ for $v=l,h$ on $(b,R]$. Away from $b$ the quotients are bounded by continuity and strict positivity of the endpoints. Near $b$, the nonvanishing endpoint $h$ has bounded derivative in $r_h$ and $r_h(b)\leq T$. The vanishing endpoint $l$ either has $r_l\to-\infty$ if $Q(b)>0$, or has the affine expression
+\[
+ r_l(u)=-Q'(b)/s_++(\beta s_++\alpha/s_+)(u-b).
+\]
+In the tight case $Q'(b)\leq0$, so its constant term is at most $T$ because $s_+\geq s_->0$. These bounds prove the required finite slope exists. For rational inputs take an integer $M$, doubling a positive trial until all outside endpoint inequalities hold. The slack on each affine interval is quadratic, tested exactly at endpoints and at an interior minimum if one exists. Existence ensures this procedure terminates.
+
+Reflect back if required. Apply the same construction at $a>L$ after reflecting $u$ and changing the sign of $d$. The two inside modifications have disjoint interiors since $0$ is a knot, and agree with $\phi_0$ at $0$ if they meet. No extension is needed when an axis endpoint is a projection endpoint. The resulting $\phi$ verifies \eqref{eq:lift} everywhere, including both tight and slack cases and the endpoint objective weights.
+\end{proof}
+
+\section{From the lift to a uniform bound}
+\subsection{Removal of the logarithmic loss}
+For functions of the sites define $\mathcal L f(i)=p_i^{-1}\sum_j J_{ij}(f(j)-f(i))$. By \eqref{eq:force}, $\mathcal Lu=-u$ and $\mathcal Lv=-\rho v$. Symmetry makes $\mathcal L$ self-adjoint in the weighted inner product, and $\E\mathcal Lf=0$. Thus $\E u=\E v=\E uv=0$ (the last equality uses $\rho\ne1$).
+
+Write $U=\max_P|u|$ and $V=\max_P|v|$. For $g_t(u)=(u-t)_+$, convexity gives $\mathcal Lg_t\geq -u\mathbf1_{u>t}\geq-U$, using subgradient zero at the kink. Since $\E\mathcal Lg_t=0$, it follows that $\E|\mathcal Lg_t|\leq2U$. Reversibility then gives the hinge estimate of \cite[Appendix G]{az},
+\begin{equation}\label{eq:hinge}
+ \rho|\E[vg_t(u)]|=|\E[v\mathcal Lg_t(u)]|\leq2UV.
+\end{equation}
+Write the lift from Theorem~\ref{thm:lift} as an affine function plus $\sum_j\delta_j(u-t_j)_+$, where $\delta_j$ are the slope jumps. Integrating \eqref{eq:lift}, its affine contribution vanishes, so
+\begin{equation}\label{eq:weighted}
+ \alpha A+\beta B\leq C+\frac{2UV}{\rho}\sum_j|\delta_j|.
+\end{equation}
+This uses no estimate of the distance of a site to $I$. By compact convex minimax, $R_\infty$ is the minimum over normalized nonnegative objective weights of the support value in \eqref{eq:moment}. For each fixed weight, continuous one-moment duality on $I$ supplies $d$ satisfying \eqref{eq:inner} at that support value $C$; the minimization in $d$ of the supremum of the left side is coercive since $a<0<b$. The vertical compression theorem ensures this is the support value on $Z$, not just a dual feasibility claim on a discrete grid. Applying \eqref{eq:weighted} at an optimal weight proves the asserted upper order.
+
+\subsection{A constructive positive-hinge certificate}
+On a strip where $\phi(u)=s_k u+b_k$, define
+\[
+ W_k(u,v)=\left(-d+\frac{s_kv+\gamma_k}{\rho},\,-\frac{\phi(u)}{\rho}\right).
+\]
+This is a rigid field. At a cut $t$, let $\delta=s_+-s_-$ and set $\gamma_+-\gamma_-=-\delta l(t)$ if $\delta\geq0$, and $-\delta h(t)$ otherwise. The trace jump is horizontal with nonnegative horizontal component: $\delta(v-l(t))/\rho$ or $\delta(v-h(t))/\rho$, respectively. Thus the field is monotone: along any line segment crossing cuts the rigid pieces contribute zero directional work and the jumps contribute nonnegative work; on a cut either trace has the same nonnegative pairing across the cut. For $\delta>0$ this is a positive boundary hinge based at $(t,l(t))$ active to the left, and for $\delta<0$ a positive hinge based at $(t,h(t))$ active to the right, in the convention of \cite[Appendix D.2]{az}. A common rigid field fixes the remaining constants.
+
+Translate all $\gamma_k$ by a common number to achieve $\max_k|\gamma_k|\leq V\sum_j|\delta_j|/2$. From \eqref{eq:lift}, on every closed strip,
+\[
+ \alpha u^2+\beta v^2+\Lambda x\cdot W_k(x)
+ \leq C+\frac{U(V\max_k|s_k|+\max_k|\gamma_k|)}{\rho}.
+\]
+Using \eqref{eq:force}, $\sum_i p_i\Lambda x_i\cdot W(x_i)=\sum_{i<j}J_{ij}(x_i-x_j)\cdot(W(x_i)-W(x_j))\geq0$. This gives another upper bound with no logarithmic loss. Cuts and their number are independent of $\rho$. Importantly, these are approximate, not exact, finite-rate certificates.
+
+\subsection{All moment pairs}
+The downward closure $\M_\infty-\R_+^2$ is a full-dimensional polyhedron. It has a finite half-space description whose nonredundant normals are nonnegative and can be normalized to sum to one. For each inequality use its support value $C_j$ and a continuous dual multiplier $d_j$ on $I$. Construct its lift and let $K_P$ be the maximum of the finite constants $2UV\sum_k|\delta_{jk}|$. Equation \eqref{eq:weighted} puts $m-(K_P/\rho)(1,1)$ in this downward closure. This proves part 1 of Theorem~\ref{thm:main}.
+
+\section{A six-site dictionary construction}\label{sec:sites}
+Set $\eps=1/\rho$. For a nonzero knot $z\in Z$ with $D(z)>0$, at least one vertical endpoint is a vertex. Call the section type I if both endpoints are vertices and type II if exactly one is a vertex. In type II the other endpoint is interior to a nonvertical side. Call a section type III if $D(z)=0$, with centered law the single point $(z,0)$. At $z=0$ the two endpoint sites already belong to the dictionary by the vertical-axis condition. We lift each centered pair $a<0<b$ of knots, with at most two sites per section. We use the leaf mechanism of \cite[Appendix G]{az}, but refine the type-III and type-I/II sharing.
+
+\subsection{Type II: a partner-independent leaf}
+Let $H=(z,H_v)$ be the vertex and $L=(z,L_v)$ the other endpoint, $H_vL_v<0$. Along the nonvertical side of $L$, solve \eqref{eq:leaf} in the form
+\begin{equation}\label{eq:root}
+ (u-z)v-\eps u(v-H_v)=0.
+\end{equation}
+At $\eps=0$ the root is $L$ and the derivative with respect to $u$ is $L_v\ne0$. The implicit function theorem gives a unique nearby root $L_\eps=L+\cO(\eps)$ in the relative interior of its side. The polynomial on that side is nonidentically zero for sufficiently small $\eps$ by the derivative condition. Its vector relation is $L_\eps-H=\tau\Lambda L_\eps$ with $\tau=(v-H_v)/(\rho v)>0$. This root depends only on the section, not on its partner.
+
+Given a bounded external force $f$ at $H$ converging at order $\eps$ with limiting $f_u/z>0$, solve
+\begin{equation}\label{eq:group}
+ \begin{pmatrix}H_u&(L_\eps)_u\\H_v&(L_\eps)_v\end{pmatrix}
+ \begin{pmatrix}p_H\\p_L\end{pmatrix}=\begin{pmatrix}f_u\\\eps f_v\end{pmatrix}.
+\end{equation}
+The limiting determinant $z(L_v-H_v)$ is nonzero. The limiting solution is the centered endpoint law of total mass $f_u/z$, so both masses are positive for sufficiently small $\eps$. The internal conductance is $p_L/\tau>0$; it balances the leaf, and the summed force equation balances the hub. The masses and moment contributions converge at order $\eps$; conductance growth with $\rho$ is allowed by the model.
+
+\subsection{Type III with a type-II partner: one leaf suffices}
+Let $(a,0)$ be type III and $H=(b,H_v)$ the type-II hub at opposite-sign abscissa. Near $(a,0)$ the boundary can be parametrized by $u(v)=a+\cO(v)$ continuously and piecewise-affinely for small $v$ of both signs. Indeed the horizontal direction toward the origin is strictly inward, so the incident boundary rays straddle it with nonzero vertical components. A vertical side is allowed. Substitute $u(v)$ into \eqref{eq:root} with $z=b$. Testing at $v=\eps$ times constants on either side of $-aH_v/(a-b)$ produces opposite signs for sufficiently small $\eps$. The intermediate value theorem gives a root $Y_\eps$ with
+\[
+ v(Y_\eps)/\eps\longrightarrow -aH_v/(a-b),\qquad u(Y_\eps)=a+\cO(\eps).
+\]
+The limit ratio is nonzero, so the root lies on a single local branch for small $\eps$; the coefficient of $v$ in the branch polynomial tends to $a-b\ne0$. Thus the root is a dictionary site. With $\tau=(Y_u-b)/Y_u>0$ one has $Y-H=\tau\Lambda Y$. An edge of weight $w>0$ to $H$ and mass $p_Y=w\tau$ balance the leaf exactly. In the limit the mass tends to $w(a-b)/a$ with order-$\eps$ error.
+
+\subsection{Pair lifts for all six types}
+For I+I, I+III and III+III use the unperturbed centered section endpoint laws in a centered pair, with section masses $b/(b-a)$ and $-a/(b-a)$. If $m(u)$ denotes section mass, set
+\begin{equation}\label{eq:reset}
+ J_{ij}=p_i p_j\left[1+\frac{(\rho-1)\mathbf1_{u_i=u_j}}{m(u_i)}\right].
+\end{equation}
+The reset part balances the horizontal and unit vertical forces by global centering; the within-section part supplies the remaining vertical force by conditional centering. This is the construction of \cite[Lemma C.3]{az}. In particular I+III uses the original axis point rather than extra perturbed points.
+
+For II+II join the hubs by a unit edge. Their external horizontal forces have their own abscissa signs. Solve \eqref{eq:group} for each section; in the limit their masses are $(a-b)/a$ and $(b-a)/b$, giving a centered pair after normalization. For II+III join the hub and the axis-near root by a unit edge, balance the leaf as above, then solve \eqref{eq:group} at the hub. Normalized masses again converge at order $\eps$ to the centered pair.
+
+For I+II let $Z_\pm=(z,v_\pm)$ be the type-I vertices, $v_-<0<v_+$, and $H=(a,H_v)$ the opposite type-II hub. Set $k=(z-a)/z>1$. Connect the two vertices to $H$ with edge weights $w_\pm$ summing to one, chosen so
+\[
+ w_+v_++w_-v_-=-H_v/(\rho k-1).
+\]
+For sufficiently large $\rho$ this target is strictly between $v_-$ and $v_+$, and both weights converge to positive centered weights at order $\eps$. Set $p_\pm=kw_\pm$; the horizontal forces balance. The internal vertical edge has weight
+\[
+ J=\frac{w_+[(\rho k-1)v_++H_v]}{v_+-v_-}>0
+\]
+for sufficiently large $\rho$. Substitution balances $Z_+$, and the equation defining the weighted mean balances the sum of the vertical forces, hence also $Z_-$. At $H$ the external horizontal force has the required sign and the vector converges with order-$\eps$ error. Equation \eqref{eq:group} completes the type-II section.
+
+In every case the exact forces hold and positive masses and nonnegative conductances can be normalized together. The normalized moments differ by $\cO(\eps)$ from those of the limiting centered pair. Coincident sites can be merged. The single law at knot zero is realized by its two centered vertical-axis endpoints and a vertical edge. The finitely many pairs in $Z$ give common constants and a common threshold for fixed $P$.
+
+\subsection{State sharing and the full frontier}
+Every Pareto-efficient point of $\M_\infty$ lies on a supporting face of its downward closure with a nonnegative nonzero normal. Fix such a point. A centered law with its moments is supported on knots saturating the corresponding weighted dual: the nonnegative slacks have zero mean. This is the active-plane support reduction already used in \cite[Theorems C.2 and C.5]{az}, here applied to a given Pareto-efficient pair rather than only a max-min optimizer. On these knots the weighted moment row is a linear combination of the mass and first-moment rows. Thus the four equations fixing mass, centering and the two moments have rank at most three on the active knots. An extreme feasible law has at most three positive weights.
+
+A centered law on at most three abscissae decomposes into at most two centered pairs, possibly replacing a pair by a mass at zero. Indeed the first-moment pairing from \cite[Theorem C.4]{az} couples negative and positive abscissae, and at least one side has at most one abscissa; if zero has mass, the remaining two nonzero abscissae must be of opposite sign. Mix the corresponding actual normalized pair lifts, scaling masses and conductances by the mixing weights. Merge any coincident sites; force balance is linear in masses and conductances.
+
+A type-I section always uses the same two vertices, and a type-II section always uses the same hub and partner-independent leaf. A type-III section needs at most one site per pair in which it occurs. Since there are at most two pairs, it contributes at most two sites, even if shared. A zero section contributes two fixed axis sites. Hence each original abscissa costs at most two distinct sites and the total is at most six. The uniform moment error is still $\cO_P(\eps)$ by convex mixing.
+
+By part 1, every unrestricted moment pair is dominated up to $K_P/\rho$ by a point in $\M_\infty$; choose an efficient point dominating that point (maximize the coordinate sum over its compact set of dominators). The lifted law gives the desired uniform six-site approximation, and an efficient maximizer of $R_\infty$ gives \eqref{eq:mainbound}. For a weighted linear objective the limiting LP has an extreme maximizer on at most two abscissae by mass and centering constraints; one pair lift or the zero law requires at most four sites. The finite list of lifts makes the error uniform in objective weights. This proves all upper-budget assertions.
+
+\section{Sharpness and a fixed-budget limit theorem}
+\begin{lemma}[Fixed-state high-rate limit]\label{lem:limit}
+For a compact convex confinement containing the origin, and fixed $N\geq1$, the limit of $s_N(P,\rho)$ as $\rho\to\infty$ equals the maximum of $\min(A,B)$ over laws supported on at most $N$ points of $P$ satisfying $\E u=0$ and $\E[v\mid u]=0$. The same statement holds for any fixed weighted linear objective.
+\end{lemma}
+\begin{proof}
+The laws with at most $N$ atoms form a weakly compact set, as the image of the compact simplex times $P^N$. The centering constraints are closed: conditional centering is the collection of equalities $\E[v f(u)]=0$ for continuous $f$. Each such law is realized at every $\rho>1$ by \eqref{eq:reset}, after deleting zero masses and merging coincident sites. For the converse take nearly optimal finite designs with at most $N$ sites along any sequence $\rho_n\to\infty$. For every Lipschitz $f$, the equilibrium equations and the energy identities $\sum_{i<j}J_{ij}(u_i-u_j)^2=A$, $\sum_{i<j}J_{ij}(v_i-v_j)^2=\rho B$ give
+\[
+ \rho|\E[v f(u)]|\leq \operatorname{Lip}(f)\sqrt{\rho BA}.
+\]
+The moments are bounded by compactness, so these correlations tend to zero. Any subsequential weak limit therefore has conditional centering by uniform approximation of continuous $f$ by Lipschitz functions. It retains horizontal centering and at most $N$ atoms. Continuity of moments bounds every limit superior by the stated compact maximum. This proves the limit.
+\end{proof}
+
+Take the symmetric hexagon of \cite[Theorem C.6]{az},
+\[
+ P_b=\{(u,v):|u|\leq1,\ |v|\leq1-(1-b)|u|\},\quad 0<b<1.
+\]
+Write $q=1-b^2$ and $t=1/(1+q)$. Throughout $P_b$, $v^2+q u^2\leq1$, with equality exactly at its six vertices. In fact the difference between $1-q u^2$ and the squared vertical envelope is $2(1-b)|u|(1-|u|)$. A law achieving $\min(A,B)\geq t$ must have $A=B=t$ and be supported on the vertices. With horizontal and conditional centering, each of the outer abscissae $\pm1$ carries mass $t/2$, equally split between its two endpoints; the center carries mass $1-t$, equally split. All six masses are positive. This law attains $t$ at every rate by \eqref{eq:reset}, but by compactness the limiting maximum with at most five atoms is strictly smaller than $t$. Lemma~\ref{lem:limit} excludes any five-site asymptotically optimal sequence, even without dictionary restrictions. The strict limiting deficit complements the known exact-optimal support counts of \cite[Theorem C.6]{az}; the hexagon, its capacity and its exact six-site optimizer are not new.
+
+For the weighted statement take $P=[-1,1]^2$ and $0<\alpha<1$. The maximum possible weighted moment is one; equality forces support on the corners. Already the finite-rate moment identities $\E u=\E v=\E uv=0$, together with normalization, require all four corner masses equal to $1/4$. The larger relaxation to all probability laws with these three identities and at most three atoms is compact and cannot attain one. Thus the four-site lower bound is an elementary finite-rate obstruction; the contribution here is the matching dictionary upper bound for general polygons at high rates.
+
+Finally, on the known asymmetric quadrilateral $P_*=\operatorname{conv}\{(-3,-2),(2,-2),(4,2),(-1,3)\}$, \cite[Theorem 8.3]{az} supplies the exact high-rate capacity
+\[
+ s_W(P_*,\rho)=\frac{33\rho(52\rho-57)}{468\rho^2-1097\rho+575},\qquad \rho\geq4.
+\]
+The limiting capacity is $11/3$, and subtraction gives
+\[
+ s_W-\frac{11}{3}=\frac{11(584\rho-575)}{3(468\rho^2-1097\rho+575)},\qquad
+ \lim_{\rho\to\infty}\rho(s_W-11/3)=\frac{1606}{351}>0.
+\]
+This previously known formula proves sharpness of the new upper error order. It is not a new all-rate solution of the quadrilateral. Theorem~\ref{thm:main} is proved.
+
+\section{Exact computational checks and formalization}
+The companion archive contains a rational implementation of the global multiplier construction and an exact multiquadratic implementation of the pair lifts. For a fixed seed and several targeted geometries and reflections, we generate 120 distinct rational polygons. For each polygon, a limiting max-min objective and four fixed weighted objectives ($\alpha=0,1/3,2/3,1$) produce 600 dual certificates. Each verifies the quadratic inequalities on the whole polygon via endpoint restrictions on affine intervals. The 895 outside extensions include 490 tight and 405 slack boundary cases. The positive-hinge fields are also checked at four specified rates per objective; these are additional conditions within the same certificates, not distinct polygon/objective cases.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Exact check & First instances & Additional rates\\
+\midrule
+Polygon/objective dual & 600 & ---\\
+Opposite-sign pair networks & 401 & 401\\
+Mixed max-min networks & 120 & 120\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 401 pair instances cover all six section-type combinations. For each of the 120 polygons, a valid pair family and a mixed design are built at a sufficiently high rate and again at ten times that rate. Twenty-three rejected rate attempts are preserved. All accepted mixed designs have at most six distinct sites. These are overlapping tests on the same geometry collection, not independent polygons or new mathematical theorems.
+
+A separately implemented read-only replay uses exact rational polynomial quotient arithmetic for prime square roots, independently checks each force equation and sign, verifies boundary membership and nonidentically zero leaf polynomials, and checks the claimed mixture and error bounds. It accepts all 600 duals, 802 pair networks and 240 mixtures. Two unsuccessful preliminary replay versions are retained: one could not normalize a radical expression, the other timed out. Neither is counted as a pass. The final checks do not use floating-point tolerances. The analytical proof, not the finite sample, supplies the universal claims.
+
+The companion Lean 4 module \texttt{FastRateAlgebra\_v3.lean} checks local endpoint and interpolation inequalities, the tight outside slack, monotone jump sign, leaf alignment, group linear balance, the type-I vertical balance, the hinge correlation estimate for arbitrary finite symmetric nonnegative graphs, and the six-site union cardinality bound. Nine reported axiom audits contain only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The module compiles under Lean 4.28.0 at the recorded mathlib revision. This is a partial formalization, not a Lean proof of Theorems 1 or 2 or Lemma 3. The polygon geometry, implicit root existence, continuous duality, compactness, state-sharing realization, sharpness, and main theorem assembly remain analytical; the cardinality lemma only counts the union once the geometric sets have been obtained.
+
+\section{Scope and open problems}
+The global lift, uniform moment frontier bound, removal of the logarithm and sharp asymptotic dictionary budgets are the contributions proposed here, relative to the specific results of \cite{az}. Standard finite-moment support reduction is classical (compare Tchakaloff-type cubature \cite{bt}); it does not by itself produce a reversible design with nonnegative conductances on the prescribed rate-dependent dictionary. Standard two-time-scale aggregation \cite{yzb} studies convergence of perturbed chains with structured generators; it does not provide the uniform bound on this optimization over all feasible designs or the dictionary counts. Our literature comparison targets the named model, its dictionary conjecture and high-rate bounds, rather than establishing priority over all neighboring literature. No complete novelty search or independent peer review is claimed. Constants and the high-rate threshold depend on the polygon; no bound uniform over degenerating geometries is asserted. These results do not settle the exact finite-rate conjecture: a nonzero $\cO(1/\rho)$ gap is compatible with these theorems for every finite $\rho$. Positive boundary-hinge fields constructed here need not attain the exact dual optimum. Earlier results on static dictionaries and conditional all-trace contact concentration are preserved in the predecessor research archive, rather than being conflated with the asymptotic argument.
+
+\paragraph{Research status.} AI-assisted analytical and computational working candidate. No academic grade or independent peer-review outcome is claimed. Human authorship and any affiliations are to be verified before formal submission.
+
+\begin{thebibliography}{9}
+\bibitem{az} M. Aznagulov, \emph{How many states does an exact relaxation model need? Sharp state complexity and geometric obstructions for reversible chains}, arXiv:2611.27406v1, 20 November 2026. \url{https://arxiv.org/abs/2611.27406}. Targeted comparison: Definition 8.1, Theorem 8.3, Appendix C.3--C.7, Appendix D.2 and Appendix G.
+\bibitem{bt} C. Bayer and J. Teichmann, \emph{The proof of Tchakaloff's theorem}, Proceedings of the American Mathematical Society 134 (2006), 3035--3040. \url{https://arxiv.org/abs/math/0502473}.
+\bibitem{yzb} G. Yin, Q. Zhang and G. Badowski, \emph{Singularly Perturbed Markov Chains: Convergence and Aggregation}, Journal of Multivariate Analysis 72 (2000), 208--229. \url{https://www.sciencedirect.com/science/article/pii/S0047259X99918559}.
+\end{thebibliography}
+\end{document}
